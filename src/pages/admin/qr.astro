@@ -1,0 +1,202 @@
+---
+import '@fontsource/poppins/300.css';
+import '@fontsource/poppins/600.css';
+import { getCollection } from 'astro:content';
+
+const site = Astro.site!;
+const adres = (pad: string) => new URL(pad, site).href;
+const opTitel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, 'nl');
+
+const speciaal = (await getCollection('speciaal')).filter((p) => p.id !== 'home');
+const paginas = await getCollection('paginas');
+const speltakken = (await getCollection('speltakken')).sort((a, b) => a.data.order - b.data.order);
+const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const groepen: [string, { label: string; url: string }[]][] = [
+  ['Vaste pagina\'s', [
+    { label: 'Startpagina', url: adres('/') },
+    { label: 'Agenda', url: adres('/agenda/') },
+    { label: 'Nieuws', url: adres('/nieuws/') },
+    { label: 'Onze groepen', url: adres('/groepen/') },
+    ...speciaal.map((p) => ({ label: p.data.title, url: adres(`/${p.id}/`) })).sort(opTitel),
+  ]],
+  ["Pagina's", paginas.map((p) => ({ label: p.data.title, url: adres(`/${p.id}/`) })).sort(opTitel)],
+  ['Speltakken', speltakken.map((s) => ({ label: s.data.title, url: adres(`/groepen/${s.id}/`) }))],
+  ['Nieuws', nieuws.map((n) => ({ label: n.data.title, url: adres(`/nieuws/${n.id}/`) }))],
+];
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>QR-code maken | Scouting St. Sebastiaan</title>
+    <link rel="icon" href="/uploads/logo-basje.png" />
+  </head>
+  <body>
+    <header>
+      <h1>QR-code maken</h1>
+      <p>Voor een flyer, poster of WhatsApp-bericht dat naar de website verwijst.</p>
+    </header>
+
+    <main>
+      <form id="qr" data-host={site.host} onsubmit="return false">
+        <label for="pagina">Waar moet de QR-code naartoe?</label>
+        <select id="pagina">
+          {groepen.map(([groep, items]) => (
+            <optgroup label={groep}>
+              {items.map((i) => <option value={i.url}>{i.label}</option>)}
+            </optgroup>
+          ))}
+          <option value="">Ander adres…</option>
+        </select>
+        <div id="eigen-vak" hidden>
+          <label for="eigen">Adres</label>
+          <input id="eigen" type="url" inputmode="url" placeholder="https://" />
+        </div>
+      </form>
+
+      <figure>
+        <div id="voorbeeld"></div>
+        <figcaption id="adres"></figcaption>
+      </figure>
+
+      <p class="knoppen">
+        <button type="button" id="png">Download PNG</button>
+        <button type="button" id="svg">Download SVG</button>
+      </p>
+      <p class="tip"><strong>PNG</strong> is voor WhatsApp, social media en Word. <strong>SVG</strong> blijft scherp op elk formaat en is het beste voor drukwerk. Scan de QR-code altijd even met je telefoon voordat je hem laat drukken.</p>
+      <p>Een nieuwe pagina of nieuwsbericht staat hier ongeveer een minuut na het opslaan in de lijst. Terug naar het <a href="/admin/">beheer</a> of de <a href="/handleiding/#qr">handleiding</a>.</p>
+    </main>
+
+    <script>
+      import QRCode from 'qrcode';
+
+      const GROEN = '#3f9a3c';
+      const BLAUW = '#5b8fc2';
+      const RAND = 4;
+      const PX = 1200;
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const form = $<HTMLFormElement>('qr');
+      const pagina = $<HTMLSelectElement>('pagina');
+      const eigenVak = $('eigen-vak');
+      const eigen = $<HTMLInputElement>('eigen');
+      const voorbeeld = $('voorbeeld');
+      const adresTekst = $('adres');
+      const knoppen = [$<HTMLButtonElement>('png'), $<HTMLButtonElement>('svg')];
+
+      // Ronde groene blokjes die aan elkaar vastgroeien, met blauwe afgeronde hoekmarkeringen.
+      function maakSvg(url: string) {
+        const { modules } = QRCode.create(url, { errorCorrectionLevel: 'H' });
+        const n = modules.size;
+        const hoeken = [[0, 0], [n - 7, 0], [0, n - 7]];
+        const inHoek = (x: number, y: number) => hoeken.some(([hx, hy]) => x >= hx && x < hx + 7 && y >= hy && y < hy + 7);
+        const aan = (x: number, y: number) => x >= 0 && x < n && y >= 0 && y < n && !!modules.get(y, x) && !inHoek(x, y);
+        let blokjes = '';
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            if (!aan(x, y)) continue;
+            blokjes += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r=".5"/>`;
+            if (aan(x + 1, y)) blokjes += `<rect x="${x + 0.5}" y="${y}" width="1" height="1"/>`;
+            if (aan(x, y + 1)) blokjes += `<rect x="${x}" y="${y + 0.5}" width="1" height="1"/>`;
+          }
+        }
+        const markeringen = hoeken
+          .map(([x, y]) =>
+            `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.9" fill="none" stroke="${BLAUW}" stroke-width="1"/>` +
+            `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="1" fill="${BLAUW}"/>`)
+          .join('');
+        const m = n + 2 * RAND;
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${PX}" height="${PX}" viewBox="${-RAND} ${-RAND} ${m} ${m}">` +
+          `<rect x="${-RAND}" y="${-RAND}" width="${m}" height="${m}" fill="#fff"/><g fill="${GROEN}">${blokjes}</g>${markeringen}</svg>`;
+      }
+
+      function huidigAdres() {
+        if (pagina.value) return pagina.value;
+        const a = eigen.value.trim();
+        return a && !/^[a-z][a-z0-9+.-]*:/i.test(a) ? `https://${a}` : a;
+      }
+
+      function bestandsnaam(url: string) {
+        try {
+          const u = new URL(url);
+          const deel = (u.host === form.dataset.host ? '' : `${u.hostname}-`) + u.pathname;
+          return `qr-${deel.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'home'}`;
+        } catch {
+          return 'qr';
+        }
+      }
+
+      let svg = '';
+      function teken() {
+        eigenVak.hidden = pagina.value !== '';
+        const url = huidigAdres();
+        try {
+          svg = url ? maakSvg(url) : '';
+          adresTekst.textContent = url;
+        } catch {
+          svg = '';
+          adresTekst.textContent = 'Dit adres is te lang voor een QR-code.';
+        }
+        voorbeeld.innerHTML = svg;
+        knoppen.forEach((k) => (k.disabled = !svg));
+      }
+
+      function bewaar(blob: Blob, naam: string) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = naam;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      const svgBlob = () => new Blob([svg], { type: 'image/svg+xml' });
+
+      $('svg').addEventListener('click', () => bewaar(svgBlob(), `${bestandsnaam(huidigAdres())}.svg`));
+      $('png').addEventListener('click', async () => {
+        const img = new Image();
+        img.src = URL.createObjectURL(svgBlob());
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = PX;
+        canvas.getContext('2d')!.drawImage(img, 0, 0, PX, PX);
+        URL.revokeObjectURL(img.src);
+        const naam = `${bestandsnaam(huidigAdres())}.png`;
+        canvas.toBlob((b) => b && bewaar(b, naam), 'image/png');
+      });
+
+      pagina.addEventListener('change', () => {
+        teken();
+        if (!pagina.value) eigen.focus();
+      });
+      eigen.addEventListener('input', teken);
+      teken();
+    </script>
+
+    <style is:global>
+      :root { --groen: #00a551; --blauw: #0066b2; --lijn: #d9dfdb; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 300 1.0625rem/1.7 'Poppins', system-ui, sans-serif; color: #222; }
+      header { background: var(--groen); color: #fff; padding: 2rem 1rem; text-align: center; }
+      header h1 { margin: 0 0 .3rem; font-weight: 600; font-size: 2rem; line-height: 1.2; }
+      header p { margin: 0; }
+      main { max-width: 36rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+      a { color: var(--blauw); }
+      strong, label { font-weight: 600; }
+      label { display: block; margin: 0 0 .3rem; }
+      select, input, button { font: inherit; font-size: 1rem; }
+      select, input { width: 100%; padding: .5rem .6rem; border: 1px solid #b9c2bd; border-radius: .4rem; background: #fff; }
+      #eigen-vak { margin-top: 1rem; }
+      figure { margin: 1.5rem 0 1rem; text-align: center; }
+      #voorbeeld svg { display: block; width: 100%; max-width: 20rem; height: auto; margin: 0 auto; border: 1px solid var(--lijn); border-radius: .4rem; }
+      figcaption { font-size: .9rem; color: #555; margin-top: .4rem; overflow-wrap: anywhere; }
+      .knoppen { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+      button { padding: .55rem 1.2rem; border: 0; border-radius: .4rem; background: var(--groen); color: #fff; font-weight: 600; cursor: pointer; }
+      button:disabled { background: #b9c2bd; cursor: default; }
+      .tip { padding: .8rem 1rem; border-radius: .4rem; background: #d8efe1; }
+    </style>
+  </body>
+</html>

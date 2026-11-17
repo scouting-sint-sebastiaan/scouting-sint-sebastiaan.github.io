@@ -13,6 +13,7 @@ const delen = [
   ['vaste', 'Contact, contributie en de startpagina'],
   ['algemeen', 'Algemene instellingen'],
   ['fotos', "Foto's"],
+  ['qr', 'Een QR-code maken'],
   ['aanpassen', 'Iets verwijderen of terugvinden'],
   ['formulier', 'Het contactformulier'],
   ['toegang', 'Iemand anders toegang geven'],
@@ -189,6 +190,16 @@ const pst = (n: string) => `/handleiding/${n}-poster.webp`;
         <p>Met het fotopictogram linksboven in het beheer zie je alle foto's die al op de site staan.</p>
         <figure><img src={img('80-fotos')} alt="Het overzicht van alle foto's in het beheer" loading="lazy" /></figure>
         <p class="let-op"><strong>Let op:</strong> alles wat je plaatst is openbaar. Zet geen foto's van kinderen online zonder toestemming van hun ouders. Een deel van de foto's op de startpagina komt nog uit een film van Scouting Nederland; vervang ze gerust door eigen foto's.</p>
+      </section>
+
+      <section id="qr">
+        <h2>Een QR-code maken</h2>
+        <p>Voor een flyer, poster of WhatsApp-bericht kun je een QR-code maken die naar een pagina van de website gaat, in de groene stijl van de site. Ga naar <a href="/admin/qr/">www.scoutingsintsebastiaan.nl/admin/qr/</a>; inloggen is daar niet nodig.</p>
+        <ol>
+          <li>Kies de pagina. Staat het adres er niet bij, kies dan <strong>Ander adres…</strong> en typ het in.</li>
+          <li>Klik op <strong>Download PNG</strong> voor WhatsApp, social media of Word, of op <strong>Download SVG</strong> voor drukwerk; die blijft scherp op elk formaat.</li>
+        </ol>
+        <p class="tip"><strong>Tip:</strong> scan de QR-code even met je telefoon voordat je hem laat drukken.</p>
       </section>
 
       <section id="aanpassen">
