@@ -16,4 +16,6 @@ Jullie zijn allemaal van 18u tot 20u welkom. Wij
 
 voorzien een snackje en lekker drinken, jullie
 
-voorzien de gezelligheid. Tot dan![](/uploads/Maandbrief%20December%20Bevers.jpg)
+voorzien de gezelligheid. Tot dan
+
+![](/uploads/Maandbrief%20December%20Bevers.jpg)
