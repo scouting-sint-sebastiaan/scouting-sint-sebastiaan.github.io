@@ -2,7 +2,7 @@
 title: Sint Filmdag
 date: 2026-12-05
 tijd: 10:30 - 12:30
-locatie: Geertruidenbergstraat 1a
+locatie: Beverlokaal
 speltakken:
   - bevers
 wie: ''
