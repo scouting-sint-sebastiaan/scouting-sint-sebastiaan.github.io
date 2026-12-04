@@ -8,7 +8,7 @@ speltakken:
 wie: ''
 ---
 
-![](/uploads/Maandbrief%20December%20Bevers.jpg)Sinterklaas filmdag
+![](/uploads/Maandbrief%20December%20Bevers.jpg)
 
 Vandaag komt de lieve goede Sint bij iedereen
 
