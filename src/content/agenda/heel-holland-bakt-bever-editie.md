@@ -18,4 +18,6 @@ bakwedstrijd der bevers houden. Wie het beste
 
 koekje bakt, zullen de ouders op het einde mogen
 
-beslissen![](/uploads/Maandbrief%20December%20Bevers.jpg)
+beslissen
+
+![](/uploads/Maandbrief%20December%20Bevers.jpg)
